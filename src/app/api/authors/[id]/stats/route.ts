@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { Book } from '@prisma/client'
 
 export async function GET(
   request: Request,
@@ -44,7 +45,7 @@ export async function GET(
 
     // firstBook: libro con menor publishedYear
     // latestBook: libro con mayor publishedYear
-    const validYearBooks = books.filter((b) => b.publishedYear !== null)
+    const validYearBooks = (books as Book[]).filter((b: Book) => b.publishedYear !== null)
     let firstBook = null
     let latestBook = null
 
@@ -65,7 +66,7 @@ export async function GET(
     }
 
     // averagePages: promedio de páginas redondeado
-    const validPageBooks = books.filter((b) => b.pages !== null)
+    const validPageBooks = (books as Book[]).filter((b: Book) => b.pages !== null)
     let averagePages = 0
     if (validPageBooks.length > 0) {
       const totalPages = validPageBooks.reduce((sum, b) => sum + (b.pages || 0), 0)
@@ -75,8 +76,8 @@ export async function GET(
     // genres: lista única de géneros
     const genres = Array.from(
       new Set(
-        books
-          .map((b) => b.genre)
+        (books as Book[])
+          .map((b: Book) => b.genre)
           .filter((g): g is string => !!g && g.trim() !== '')
       )
     )
